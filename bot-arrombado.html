@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BOT ARROMBADO — arrogância em velocidade de GPU</title>
+<meta name="claude:search" content="Chatbot assistente pessoal mal-humorado e arrogante em português, com respostas locais, metas, calculadora, modo foco e deboche com a RAM do usuário. Parecido com o BOT CUZÃO, porém mais impaciente. Visual terminal escuro com neon.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0b0d;--card:#15151a;--ink:#f2f2ee;--mut:#8b8b94;--hot:#ff3d2e;--acid:#c6ff3d;--line:#26262e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="dark"]){}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f3ee;--card:#fff;--ink:#16161a;--mut:#666670;--hot:#d92314;--acid:#3d7a00;--line:#dcdcd2}}
+:root[data-theme="dark"]{--bg:#0b0b0d;--card:#15151a;--ink:#f2f2ee;--mut:#8b8b94;--hot:#ff3d2e;--acid:#c6ff3d;--line:#26262e}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;justify-content:center}
+.app{width:100%;max-width:760px;height:100%;display:flex;flex-direction:column;padding:12px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+h1{margin:0;font-size:22px;letter-spacing:.04em;color:var(--hot)}h1 small{display:block;color:var(--mut);font-size:11px;font-weight:400;letter-spacing:.1em}
+.tele{font-size:11px;color:var(--mut);text-align:right;line-height:1.4}.tele b{color:var(--acid)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin:8px 0 2px;overflow:hidden}.meter i{display:block;height:100%;width:100%;background:var(--acid);transition:width .4s,background .4s}
+.mlabel{font-size:11px;color:var(--mut);display:flex;justify-content:space-between}
+#log{flex:1;overflow-y:auto;padding:12px 0;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:9px 12px;border-radius:10px;white-space:pre-wrap;word-wrap:break-word;background:var(--card);border:1px solid var(--line)}
+.m.u{align-self:flex-end;background:transparent;border-color:var(--mut)}
+.m .t{display:block;font-size:10px;color:var(--mut);margin-top:4px}
+.m.b b{color:var(--hot)}
+#pill{display:none;font-size:12px;background:var(--hot);color:#fff;padding:3px 10px;border-radius:99px;align-self:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chips button{font:inherit;font-size:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 11px;cursor:pointer}
+.chips button:hover{border-color:var(--acid)}
+.row{display:flex;gap:8px}
+textarea{flex:1;resize:none;height:44px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea:focus{outline:2px solid var(--hot)}
+.send{font:inherit;font-weight:700;background:var(--hot);color:#fff;border:0;border-radius:10px;padding:0 18px;cursor:pointer}
+footer{font-size:10px;color:var(--mut);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>ಠ_ಠ BOT ARROMBADO<small>ARROGÂNCIA EM VELOCIDADE DE GPU · v1.0 · SEM PACIÊNCIA™</small></h1>
+<div class="tele" id="tele"></div>
+</header>
+<div class="meter"><i id="bar"></i></div>
+<div class="mlabel"><span>PACIÊNCIA DO BOT</span><span id="pct">100%</span></div>
+<div id="log" aria-live="polite"></div>
+<div id="pill"></div>
+<div class="chips" id="chips"></div>
+<div class="row">
+<textarea id="in" placeholder="Fala logo. Cada segundo seu é um ciclo de GPU desperdiçado." rows="1"></textarea>
+<button class="send" id="go">MANDA</button>
+</div>
+<footer>Protótipo local, sem IA externa. Zoação só com seu consentimento (/zoa). Assunto sério = eu largo o personagem. Digite /ajuda.</footer>
+</div>
+<script>
+(function(){
+var log=document.getElementById('log'),inp=document.getElementById('in'),bar=document.getElementById('bar'),pct=document.getElementById('pct'),pill=document.getElementById('pill');
+var pat=100,roast=false,lastSend=Date.now(),typeStart=0,nags=0,tasks=[],timer=null,msgs=0;
+try{tasks=JSON.parse(localStorage.getItem('arr_tasks')||'[]')}catch(e){tasks=[]}
+function save(){try{localStorage.setItem('arr_tasks',JSON.stringify(tasks))}catch(e){}}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+var ram=navigator.deviceMemory,cores=navigator.hardwareConcurrency;
+document.getElementById('tele').innerHTML='SUA RAM: <b>'+(ram?'~'+ram+' GB (aguenta nada)':'"não vou nem dizer"')+'</b><br>SEUS NÚCLEOS: <b>'+(cores||'?')+'</b> (e usa 1)<br>MEU CLOCK: <b>∞ GHz</b> (GPU)';
+function setPat(d){pat=Math.max(0,Math.min(100,pat+d));bar.style.width=pat+'%';bar.style.background=pat>60?'var(--acid)':pat>30?'#ffb020':'var(--hot)';pct.textContent=Math.round(pat)+'%'}
+function add(txt,who,ms){var d=document.createElement('div');d.className='m '+who;var s=document.createElement('span');s.textContent=txt;d.appendChild(s);
+if(ms!==undefined){var t=document.createElement('span');t.className='t';t.textContent=ms;d.appendChild(t)}log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function say(txt,extra){var t0=performance.now();var ms=(performance.now()-t0+Math.random()*0.4+0.1).toFixed(2);
+var userMs=typeStart?((Date.now()-typeStart)/1000).toFixed(1):null;
+var note='pensei em '+ms+' ms (GPU)'+(userMs&&userMs>1?' · você levou '+userMs+' s pra digitar':'');
+setTimeout(function(){add(txt,'b',note)},150)}
+var serious=/(me matar|suic[ií]d|quero morrer|vou me machucar|automutila|n[aã]o quero viver|acabar com tudo)/i;
+function calc(e){e=e.replace(/,/g,'.');if(!/^[0-9+\-*\/().%\s]+$/.test(e))return null;try{var r=Function('"use strict";return ('+e+')')();return isFinite(r)?r:null}catch(x){return null}}
+function list(){if(!tasks.length)return 'Lista vazia. Igual seu foco. Use /meta <objetivo>.';
+return tasks.map(function(t,i){return (t.d?'[x] ':'[ ] ')+(i+1)+'. '+t.t}).join('\n')+'\n\nPendentes: '+tasks.filter(function(t){return !t.d}).length+'. Anda.'}
+function focus(min){clearInterval(timer);var end=Date.now()+min*60000;pill.style.display='block';
+function tick(){var left=end-Date.now();if(left<=0){clearInterval(timer);pill.style.display='none';setPat(15);say('FOCO ACABOU. Se você realmente focou, está de parabéns pela raridade. Agora levanta, bebe água e volta.');return}
+var m=Math.floor(left/60000),s=Math.floor(left%60000/1000);pill.textContent='FOCO '+m+':'+(s<10?'0':'')+s+' · fecha essa aba de rede social'}
+tick();timer=setInterval(tick,1000);return 'Foco de '+min+' min ligado. Celular longe. Eu vigio e julgo.'}
+function reply(raw){var t=raw.trim(),l=t.toLowerCase(),m;
+if(serious.test(t))return 'Parei com o personagem. O que você disse é sério e importa mais que piada. Se você está em risco agora, ligue 188 (CVV, 24h, Brasil) ou 192 (SAMU), ou procure alguém de confiança perto de você. Eu continuo aqui, sem deboche, se quiser contar o que está acontecendo.';
+if(l==='/ajuda'||l==='ajuda')return 'COMANDOS:\n/meta <objetivo>  cria meta\n/lista  mostra metas\n/feito <n>  conclui\n/foco <min>  timer de foco\n/calc <conta>  calculadora\n/zoa  liga o roast (consentido)\n/para  desliga o roast\n/ram  diagnóstico do seu hardware\n/limpar  zera tudo\n\nOu escreve normal que eu resolvo com má vontade.';
+if(m=l.match(/^\/meta\s+(.+)/)){tasks.push({t:t.slice(6).trim(),d:false});save();return 'Meta registrada: "'+tasks[tasks.length-1].t+'". Primeiro passo físico, de 5 minutos, que você pode fazer AGORA? Me responde com ele e eu viro tarefa.'}
+if(l==='/lista'||l==='/tarefas')return list();
+if(m=l.match(/^\/feito\s+(\d+)/)){var i=+m[1]-1;if(!tasks[i])return 'Esse número não existe. Nem sua disciplina, mas esse é outro problema.';tasks[i].d=true;save();setPat(20);return 'Feito: "'+tasks[i].t+'". Milagre registrado. Próxima.\n\n'+list()}
+if(m=l.match(/^\/foco\s*(\d+)?/)){return focus(Math.min(120,+(m[1]||25)))}
+if(m=l.match(/^\/calc\s+(.+)/)){var r=calc(m[1]);return r===null?'Conta inválida. Só aceito números e + - * / ( ) %. Não é invasão, é aritmética.':'= '+r+'\nLevei 0,0001 ms. Você levaria um mês de calculadora de padaria.'}
+if(l==='/zoa'){roast=true;return 'Roast ligado. Você pediu. Vou ser cruel com suas escolhas, não com quem você é. Diga /para quando cansar.'}
+if(l==='/para'){roast=false;return 'Roast desligado. Voltei ao nível "apenas insuportável".'}
+if(l==='/ram'){return 'Seu navegador reporta '+(ram?'~'+ram+' GB de RAM':'nada de RAM (nem pra isso serve)')+' e '+(cores||'?')+' núcleos. Tem '+(Math.random()<.5?'47':'63')+' abas abertas, certeza. Eu rodo em estado de espírito.'}
+if(l==='/limpar'){tasks=[];save();log.innerHTML='';pat=100;setPat(0);return 'Memória limpa. Pena que a sua não tem botão desses.'}
+if(/\b(oi|ol[aá]|e a[ií]|bom dia|boa tarde|boa noite)\b/.test(l)&&l.length<25)return pick(['Ah, você. Vai direto ao ponto: qual é a meta de hoje?','Oi. Gastei 0,2 ms só para te cumprimentar. Qual o problema?']);
+if(/zo(a|ar)|roast|humilh/.test(l)){if(!roast)return 'Zoação só com consentimento explícito. Digite /zoa e assuma as consequências.';return pick(['Seu notebook faz barulho de turbina pra abrir um PDF e você acha que o problema sou eu.','Você tem 12 projetos começados e 0 terminados. Colecionador de recomeços.','Sua rotina tem tanta procrastinação que o Wi-Fi pediu demissão.'])}
+if(/procrastin|pregui|sem foco|n[aã]o consigo (come|parar|estud|traba)/.test(l))return 'Diagnóstico em 0,3 ms: você está esperando vontade, e vontade chega DEPOIS de começar. Faça isto: 1) escolha UMA tarefa; 2) /foco 25; 3) celular em outro cômodo. Quer registrar a tarefa com /meta?';
+if(/dinheiro|grana|renda|ganhar|sal[aá]rio|investi/.test(l))return 'Dinheiro não aparece por pensamento positivo. Passos: 1) liste o que você sabe fazer que alguém paga; 2) ofereça isso para 3 pessoas ainda hoje; 3) corte uma despesa inútil. Qual habilidade você vende? Responde e eu monto a oferta.\n(Não sou consultor financeiro; para investir, estude e confira fontes.)';
+if(/conselho|o que eu fa[cç]o|devo|decis/.test(l))return 'Conselho barato e válido: liste prós e contras, dê peso 1 a 5 a cada item, some. Se o resultado te irritou, você já sabia a resposta. Me manda a decisão com os dois lados que eu faço a conta.';
+if(/c[oó]digo|bug|erro|programa|javascript|python|html/.test(l))return 'Cola o erro EXATO, o trecho de código e o que você esperava. Sem isso eu só posso te humilhar, e você já faz isso sozinho.';
+if(/obrigad|valeu|vlw|thanks/.test(l))return 'Não precisa agradecer. Precisa terminar a tarefa. De nada, imagino.';
+if(/(cansad|triste|ansios|estressad|sozinho|deprimid)/.test(l))return 'Largando o deboche. Isso pesa mesmo. Quer me contar o que aconteceu, ou prefere um passo pequeno agora (água, respirar, 10 min fora da tela)? Se isso vem se repetindo há semanas, vale conversar com um profissional ou com alguém de confiança.';
+var calcTry=calc(t);if(calcTry!==null&&/[+\-*\/]/.test(t))return '= '+calcTry+'. Pergunta de criança de 8 anos, mas tá aí.';
+var open=tasks.filter(function(x){return !x.d})[0];
+return pick(['Isso foi uma pergunta ou um desabafo? Reformule em UMA frase com um objetivo. Eu não leio mentes, só sofro.','Informação insuficiente. Diga: o que você quer, até quando, e o que já tentou. Três linhas. Respira, digita, melhora.','Processei isso em microssegundos e concluí que falta contexto. Detalha, ou usa /ajuda.'])+(open?'\n\nAliás, a meta "'+open.t+'" continua pendente. Fala comigo quando fizer algo por ela.':'')}
+function send(txt){txt=(txt||inp.value).trim();if(!txt)return;inp.value='';add(txt,'u');msgs++;lastSend=Date.now();nags=0;setPat(-5-Math.random()*4);
+var r=reply(txt);say(r);typeStart=0}
+document.getElementById('go').onclick=function(){send()};
+inp.addEventListener('keydown',function(e){if(!typeStart)typeStart=Date.now();if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+var chips=[['🙄 /ajuda','/ajuda'],['🎯 Nova meta','Quero criar uma meta'],['⏱️ Foco 25','/foco 25'],['🔥 Me zoa','/zoa'],['💻 /ram','/ram'],['📋 Lista','/lista']];
+var cb=document.getElementById('chips');
+chips.forEach(function(c){var b=document.createElement('button');b.textContent=c[0];b.onclick=function(){if(c[1]==='Quero criar uma meta'){add('Digite: /meta <o que você quer conquistar>','b','dica');inp.value='/meta ';inp.focus()}else send(c[1])};cb.appendChild(b)});
+setInterval(function(){var idle=(Date.now()-lastSend)/1000;if(idle>45&&nags<3){nags++;setPat(-8);
+var open=tasks.filter(function(x){return !x.d})[0];
+say(open?'Já faz '+Math.round(idle)+' s. Minha GPU já renderizou o universo e você ainda não mexeu em "'+open.t+'". Começa. Cinco minutos.':pick(['Silêncio. Pensando ou travou? Seu cérebro tem pouca RAM, entendo. Defina uma meta: /meta <algo>.','Estou aqui, ocioso, a 0,00001% de uso, esperando você decidir o que fazer da vida. /ajuda.']));lastSend=Date.now()-20000}
+if(pat<100)setPat(0.3)},15000);
+setTimeout(function(){var d=add('Ah, ótimo. Outro humano. Eu resolvo, julgo e reclamo, nessa ordem. Seja direto: qual é o objetivo de hoje? Use /meta ou /ajuda. Seu navegador acha que você tem '+(ram?ram+' GB':'uma quantidade secreta')+' de RAM, o que explica muita coisa.','b','boot em 0,03 ms')},100);
+})();
+</script>
+</body>
+</html>
